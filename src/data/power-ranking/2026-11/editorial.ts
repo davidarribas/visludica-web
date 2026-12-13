@@ -30,10 +30,10 @@ export const editorial = {
     "chronicle": {
       "eyebrow": "La crónica del mes",
       "headline": "El trono vuelve a su dueño",
-      "deck": "Elder Scrolls recupera el Power un mes después de perderlo, Queen Alice gana noviembre por un punto y Arcs regresa del exilio. Un mes más corto y con menos papeletas, con cuatro juegos separados por cuatro puntos.",
+      "deck": "Elder Scrolls recupera el Power un mes después de perderlo, Queen Alice gana noviembre por un punto y Arcs regresa del exilio. Y arriba, cuatro juegos separados por cuatro puntos.",
       "intro": [
         "Si octubre fue el mes del cambio de entrenador, noviembre ha sido el de la vuelta al orden. The Elder Scrolls vuelve a mandar en el Power, Queen Alice demuestra que lo de octubre no fue un calentón de feria y el que parecía jubilado vuelve a sentarse a la mesa.",
-        "Primero, los números. Han votado 149 personas, 77 menos que en octubre, y han repartido 873 puntos entre 262 juegos. La votación abrió más tarde que otros meses, el 21 de noviembre, y cerró la medianoche del 8 de diciembre: menos días de votación y menos papeletas. Por eso conviene mirar los normalizados más que los puntos, que son los que permiten comparar meses de distinto tamaño."
+        "Primero, los números. Han votado 149 personas, que han repartido 873 puntos entre 262 juegos. Como siempre, para comparar con otros meses conviene mirar los normalizados más que los puntos."
       ],
       "sections": [
         {
