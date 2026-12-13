@@ -1,0 +1,51 @@
+{
+  "schema_version": "quotes-v1",
+  "period_id": "2026-11",
+  "generated_at": "2026-12-13T17:15:30.430923Z",
+  "projects": {
+    "vis-ludica": [
+      {
+        "label": "La frase del mes",
+        "text": "Los de mi grupo ya se plantean jugar el kingdom come deliverance a 4. Les he dicho que ese dia no puedo,  que justo tengo que saltar de un puente.",
+        "attribution": "Hantxo"
+      },
+      {
+        "label": "Arkham Horror LCG",
+        "text": "Arkham sigue arriba con la salida del nuevo escenario independiente, con ganas de rejugarlo y de que anuncien el nuevo contenido de cara al año que viene. Eternal Decks bonita sorpresa de juego cooperativo de comunicación limitada. CDMD la misma fiesta de siempre, a calibrar el perder cordura para ser más fuerte pero sin pasarse!",
+        "attribution": "JosuLF"
+      },
+      {
+        "label": "Contrapunto",
+        "text": "Queen Alice es el peor de Los tres le pongo el primero por novedad",
+        "attribution": "Cafernan"
+      },
+      {
+        "label": "Star Trek: Captain's Chair",
+        "text": "Ojito con el Star trek Captains Chair, que es un juegazo y no es un deckbuilding al uso. Puede estar arriba mucho tiempo!!",
+        "attribution": "BobonBestiajo"
+      },
+      {
+        "label": "Confesión",
+        "text": "Como tengo tanto tiempo para jugar, pues me he pillado una campaña de 30 horas (ironía fina...)",
+        "attribution": "JordiC"
+      },
+      {
+        "label": "Port Royal",
+        "text": "Redescubriendo el Port Royal en esas tardes grises de lluvia y hojas caídas",
+        "attribution": "Cortimeeple"
+      }
+    ],
+    "vis-belica": [
+      {
+        "label": "Twilight Struggle",
+        "text": "Un mes tranquilo, rejugando bastante, ya hacía un año que no jugaba a Twilight Struggle, una joya. Solo una novedad que ni lo es, Hanami, me sigo quedando con Samurai.",
+        "attribution": "@jrastillero"
+      },
+      {
+        "label": "Thunderbolt: Deluxe Edition",
+        "text": "El Thundebolt es un juego LENTO pero el cromo que tiene\nMe parece interesantísimo.  El Tin Goose ha sido un descubrimiento fenomenal.",
+        "attribution": "José Brutinel"
+      }
+    ]
+  }
+}

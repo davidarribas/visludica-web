@@ -31,15 +31,16 @@ async function zipEntryText(file, entry) {
   }
 }
 
-test("octubre es la edición por defecto y septiembre, agosto y julio siguen en el histórico", async () => {
+test("noviembre es la edición por defecto y octubre, septiembre, agosto y julio siguen en el histórico", async () => {
   const [current, august, july] = await Promise.all([
     readFile(join(root, "dist/power-ranking/index.html"), "utf8"),
     readFile(join(root, "dist/power-ranking/2026/08/index.html"), "utf8"),
     readFile(join(root, "dist/power-ranking/2026/07/index.html"), "utf8"),
   ]);
 
-  assert.match(current, /<title>Power Ranking — Octubre 2026/);
-  assert.match(current, /<option value="\/power-ranking\/2026\/10\/" selected/);
+  assert.match(current, /<title>Power Ranking — Noviembre 2026/);
+  assert.match(current, /<option value="\/power-ranking\/2026\/11\/" selected/);
+  assert.match(current, /<option value="\/power-ranking\/2026\/10\/"/);
   assert.match(current, /<option value="\/power-ranking\/2026\/09\/"/);
   assert.match(current, /<option value="\/power-ranking\/2026\/08\/"/);
   assert.match(august, /<title>Power Ranking — Agosto 2026/);
