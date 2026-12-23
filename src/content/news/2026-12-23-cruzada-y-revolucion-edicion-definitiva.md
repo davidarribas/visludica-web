@@ -1,8 +1,8 @@
 ---
 schema: visludica-news-v1
-title: "La edición definitiva de Cruzada y Revolución apura su campaña"
-summary: "NAC Wargames cierra el 22 de diciembre la campaña en Gamefound de la edición definitiva de Cruzada y Revolución, el wargame de David Gómez Relloso sobre la Guerra Civil española."
-published_at: 2026-12-21T23:12:00+01:00
+title: "La edición definitiva de Cruzada y Revolución completa su financiación"
+summary: "NAC Wargames cerró el 22 de diciembre la campaña en Gamefound de la edición definitiva de Cruzada y Revolución, el wargame de David Gómez Relloso sobre la Guerra Civil española."
+published_at: 2026-12-23T21:32:00+01:00
 event: crowdfunding
 image:
   src: /images/news/cruzada-y-revolucion-edicion-definitiva.webp
@@ -25,7 +25,7 @@ tags:
   - "Gamefound"
 ---
 
-*Cruzada y Revolución* afronta sus últimas horas de financiación en Gamefound con más de 74.000 euros y 770 mecenas a 21 de diciembre de 2026. La campaña comenzó el día 1 con una meta de 18.750 euros, que cubrió en dos horas y 33 minutos. Hay un único nivel de aportación, de 80 euros, con edición en castellano o en inglés.
+La campaña de *Cruzada y Revolución* en Gamefound terminó el 22 de diciembre de 2026. Un día antes del cierre sumaba más de 74.000 euros y 770 mecenas. Había comenzado el día 1 con una meta de 18.750 euros, que cubrió en dos horas y 33 minutos. Hubo un único nivel de aportación, de 80 euros, con edición en castellano o en inglés.
 
 La nueva versión de NAC Wargames, sello de MasQueOca, estrena gráficos y un mapa montado de 90 × 60 centímetros, corrige las erratas conocidas y ajusta el equilibrio de algunas cartas. También suma cartas, fichas y reglas opcionales, además de una variante para cuatro jugadores divididos en dos equipos. Compass Games publicó el juego por primera vez en 2013 y 4Dados lanzó en 2019 una segunda edición en castellano.
 
