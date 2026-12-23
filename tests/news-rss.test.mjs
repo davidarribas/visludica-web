@@ -31,3 +31,15 @@ test("todas las páginas anuncian el feed de noticias", async () => {
   const home = await readFile(new URL("index.html", dist), "utf8");
   assert.match(home, /<link rel="alternate" type="application\/rss\+xml" title="Vis Ludica — Noticias" href="\/noticias\/rss.xml">/);
 });
+
+test("el feed de noticias tiene un enlace visible en Noticias y en el pie de todas las páginas", async () => {
+  const news = await readFile(new URL("noticias/index.html", dist), "utf8");
+  const header = news.match(/<header class="news-header"[\s\S]*?<\/header>/)?.[0] ?? "";
+  assert.match(header, /<a href="\/noticias\/rss\.xml"[\s\S]*?RSS/);
+
+  const home = await readFile(new URL("index.html", dist), "utf8");
+  const footer = home.match(/<footer class="site-footer"[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(footer, /<a href="\/noticias\/rss\.xml"[^>]*>RSS de noticias<\/a>/);
+  // El pie enlaza dos feeds: el del podcast no puede quedarse como «Feed RSS» a secas.
+  assert.match(footer, />RSS del podcast<\/a>/);
+});
