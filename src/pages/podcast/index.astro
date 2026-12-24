@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArchiveSearch from '../../components/ArchiveSearch.astro';
 import EpisodeCard from '../../components/EpisodeCard.astro';
-import { getEpisodes, paginateEpisodes } from '../../lib/rss';
+import { getEpisodes, getFeedMeta, paginateEpisodes } from '../../lib/rss';
+import { podcastSeries } from '../../lib/structured-data';
 
 const PAGE_SIZE = 24;
 const episodes = await getEpisodes();
@@ -12,6 +13,7 @@ const { items, totalPages } = paginateEpisodes(episodes, 1, PAGE_SIZE);
 <BaseLayout
   title="Podcast"
   description={`Todos los episodios de Vis Ludica. ${episodes.length} episodios sobre juegos de mesa, eurogames y análisis en profundidad.`}
+  jsonLd={podcastSeries(await getFeedMeta())}
 >
   <section class="section">
     <div class="container" data-archive-search-scope>

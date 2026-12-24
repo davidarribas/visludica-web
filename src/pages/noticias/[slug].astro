@@ -5,6 +5,7 @@ import {
   formatDuration, formatPlayers, formatPrice, formatProductContext, formatPublishedDate,
   gameTypeLabels, type NewsProduct,
 } from "../../lib/news";
+import { newsArticle } from "../../lib/structured-data";
 
 interface Props { news: CollectionEntry<"news">; }
 interface FactRow { label: string; value: string; href?: string; }
@@ -52,6 +53,7 @@ const publishedDate = formatPublishedDate(news.data.published_at);
   description={news.data.summary}
   image={news.data.image?.src}
   type="article"
+  jsonLd={newsArticle(news)}
 >
   <article class="section">
     <div class="container news-detail">
