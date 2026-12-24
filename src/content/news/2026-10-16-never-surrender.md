@@ -5,7 +5,7 @@ summary: "Doit Games ha abierto la página de precampaña de Never Surrender, el
 published_at: 2026-10-16T22:53:00+02:00
 event: announcement
 image:
-  src: /images/news/never-surrender.avif
+  src: /images/news/never-surrender.webp
   alt: "Imagen de Never Surrender"
 products:
   - name: "Never Surrender"
