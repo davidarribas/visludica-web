@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -7,23 +7,24 @@ import { MAX_NEWS_IMAGE_BYTES, newsImageWeightErrors } from "../scripts/validate
 
 const root = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 
-test("Header y Footer ya no descargan el logo grande para su representación pequeña", async () => {
-  for (const component of ["src/components/Header.astro", "src/components/Footer.astro"]) {
+test("Header, Footer y Escuchar no descargan el logo grande para su representación pequeña", async () => {
+  for (const component of ["src/components/Header.astro", "src/components/Footer.astro", "src/pages/escuchar.astro"]) {
     const source = await readFile(join(root, component), "utf8");
     assert.match(source, /src="\/logo-small\.png"/, `${component} debe usar la variante pequeña`);
     assert.doesNotMatch(source, /src="\/logo\.png"/, `${component} no debe referenciar el logo original`);
-    assert.match(source, /width="(40|48)" height="(40|48)"/, `${component} reserva sus dimensiones`);
+    assert.match(source, /width="(40|48|96)" height="(40|48|96)"/, `${component} reserva sus dimensiones`);
   }
 });
 
-test("la variante pequeña existe, es ligera, y el original sigue disponible para og:image", async () => {
+test("la variante pequeña y el logo de og:image existen y son ligeros", async () => {
   const small = await stat(join(root, "public/logo-small.png"));
   assert.ok(small.size < 60 * 1024, `logo-small.png pesa ${small.size} B; debe ser una variante ligera`);
 
   const header = await readFile(join(root, "src/layouts/BaseLayout.astro"), "utf8");
-  assert.match(header, /image = '\/logo\.png'/, "el original sigue legítimamente como og:image por defecto");
+  assert.match(header, /image = '\/logo\.png'/, "logo.png es la og:image por defecto");
 
-  await access(join(root, "public/logo.png"));
+  const social = await stat(join(root, "public/logo.png"));
+  assert.ok(social.size < 200 * 1024, `logo.png pesa ${social.size} B; debe ser ligero para compartir`);
 });
 
 test("el validador rechaza una imagen de noticia por encima del límite de peso", () => {
