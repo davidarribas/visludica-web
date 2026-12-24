@@ -131,3 +131,23 @@ test("los enlaces a la web anterior quedan como texto y los actuales se conserva
   assert.match(out, /foro ep\. 78 http:\/\/visludica\.com\/podcast\/118/);
   assert.match(out, /href="https:\/\/visludica\.com\/podcast\/medici\/"/);
 });
+
+test("quitar un enlace antiguo no descuadra las etiquetas que lo rodean, en ningún episodio", async () => {
+  const unbalanced = (html) => {
+    const open = [];
+    for (const [, close, tag] of html.matchAll(/<(\/?)(a|li|ul|ol|span)\b[^>]*>/g)) {
+      if (!close) open.push(tag);
+      else if (open.pop() !== tag) return `</${tag}> sin abrir`;
+    }
+    return open.length ? `<${open.pop()}> sin cerrar` : null;
+  };
+  assert.equal(
+    sanitizeRssHtml('<ul><li><a href="http://visludica.com/foro/">foro</a> y <a href="https://ejemplo.com/">otro</a></li></ul>'),
+    '<ul><li>foro y <a href="https://ejemplo.com/" target="_blank" rel="noopener noreferrer">otro</a></li></ul>',
+  );
+  const { reviveSnapshot } = await import("../src/lib/podcast-feed.mjs");
+  const { episodes } = reviveSnapshot(await readFile(join(root, "src/data/podcast/feed-snapshot.json"), "utf8"));
+  for (const episode of episodes) {
+    assert.equal(unbalanced(formatEpisodeHtml(sanitizeRssHtml(episode.content))), null, episode.slug);
+  }
+});
