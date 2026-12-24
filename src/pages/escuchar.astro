@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { LISTEN_PLATFORMS } from '../config';
+import { getEpisodes } from '../lib/rss';
+
+const episodes = await getEpisodes();
 
 // Descripciones propias de esta página (no se centralizan, solo href/label/color/icon).
 const descriptions: Record<string, string> = {
@@ -24,7 +27,7 @@ const platforms = LISTEN_PLATFORMS.map((p) => ({ ...p, desc: descriptions[p.labe
       <header class="listen-header">
         <img src="/logo.png" alt="Vis Ludica" class="listen-logo" width="96" height="96" />
         <h1>Escuchar Vis Ludica</h1>
-        <p>Más de 300 episodios sobre juegos de mesa. Elige tu plataforma favorita.</p>
+        <p>{episodes.length} episodios sobre juegos de mesa. Elige tu plataforma favorita.</p>
       </header>
 
       <ul class="platform-list">
