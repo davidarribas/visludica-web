@@ -69,3 +69,13 @@ test("no quedan aria-controls que apunten a IDs inexistentes en las zonas modifi
     assert.match(html, new RegExp(`id="${id}"`), `aria-controls apunta a un ID inexistente: ${id}`);
   }
 });
+
+test("los niveles de encabezado no se saltan en las páginas propias", async () => {
+  for (const page of ["index", "404", "escuchar/index", "podcast/index", "podcast/pagina/2/index", "podcast/rival-seas-western-legends-stories-y-dance-of-ibexes/index", "power-ranking/index"]) {
+    const html = await readDist(`${page}.html`);
+    const levels = [...html.matchAll(/<h([1-6])\b/g)].map((match) => Number(match[1]));
+    levels.forEach((level, i) => {
+      if (i > 0) assert.ok(level <= levels[i - 1] + 1, `${page}: salto de h${levels[i - 1]} a h${level}`);
+    });
+  }
+});

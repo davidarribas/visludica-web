@@ -4,9 +4,11 @@ import type { Episode } from '../lib/rss';
 interface Props {
   episode: Episode;
   featured?: boolean;
+  /** Nivel del título según la página: h2 si cuelga directamente del h1. */
+  heading?: 'h2' | 'h3';
 }
 
-const { episode, featured = false } = Astro.props;
+const { episode, featured = false, heading: Heading = 'h3' } = Astro.props;
 
 const formattedDate = episode.pubDate.toLocaleDateString('es-ES', {
   day: 'numeric',
@@ -38,9 +40,9 @@ const shortDescription = episode.description.length > 160
         <span class="episode-card__duration">· {episode.duration}</span>
       )}
     </div>
-    <h3 class="episode-card__title">
+    <Heading class="episode-card__title">
       <a href={`/podcast/${episode.slug}/`}>{episode.title}</a>
-    </h3>
+    </Heading>
     {shortDescription && (
       <p class="episode-card__desc text-secondary">{shortDescription}</p>
     )}

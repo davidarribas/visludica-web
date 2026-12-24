@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
 
     return {
       title: viewModel.title,
-      href: `/noticias/${viewModel.slug}`,
+      href: `/noticias/${viewModel.slug}/`,
       date: viewModel.publishedAt,
       description: viewModel.summary,
       meta: viewModel.productContext,

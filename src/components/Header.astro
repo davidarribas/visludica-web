@@ -67,7 +67,7 @@ function isActive(href: string) {
         <svg class="theme-toggle__icon theme-toggle__icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
       </button>
 
-      <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
+      <button class="menu-toggle" aria-label="Menú" aria-expanded="false" aria-controls="main-nav">
         <span></span>
         <span></span>
         <span></span>
@@ -299,7 +299,7 @@ const mainNav = document.getElementById('main-nav');
 
 // El desplegable es un disclosure nativo (botón + enlaces), no un widget ARIA
 // Menu: se abre/cierra con click o Enter/Space, se recorre con Tab y Escape
-// lo cierra devolviendo el foco al control.
+// lo cierra devolviendo el foco al control. El menú móvil sigue el mismo patrón.
 function closeDropdown() {
   dropdownMenu?.classList.remove('open');
   dropdownBtn?.setAttribute('aria-expanded', 'false');
@@ -317,20 +317,27 @@ dropdownBtn?.addEventListener('click', (e) => {
   dropdownBtn.setAttribute('aria-expanded', String(open));
 });
 
-dropdownBtn?.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeDropdownAndFocus();
-});
-
-dropdownMenu?.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeDropdownAndFocus();
+// Escape cierra de dentro afuera: primero el desplegable, después el menú móvil.
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (dropdownMenu?.classList.contains('open')) {
+      closeDropdownAndFocus();
+    } else if (mainNav?.classList.contains('open')) {
+      setMenuOpen(false);
+      menuToggle?.focus();
+    }
+  }
 });
 
 document.addEventListener('click', () => closeDropdown());
 
+function setMenuOpen(open: boolean) {
+  menuToggle?.setAttribute('aria-expanded', String(open));
+  mainNav?.classList.toggle('open', open);
+}
+
 menuToggle?.addEventListener('click', () => {
-  const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!expanded));
-  mainNav?.classList.toggle('open');
+  setMenuOpen(!mainNav?.classList.contains('open'));
 });
 
 const themeToggle = document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null;
