@@ -22,6 +22,10 @@ const SANITIZE_OPTIONS = {
   },
   allowedSchemes: ['http', 'https'],
   allowProtocolRelative: false,
+  // Píxeles de seguimiento de 1×1 (afiliación de Amazon en episodios antiguos):
+  // no aportan nada, contradicen la política de privacidad y bloquean la carga.
+  exclusiveFilter: ({ tag, attribs }) =>
+    tag === 'img' && attribs.width === '1' && attribs.height === '1',
   transformTags: {
     // Conserva el comportamiento de presentación previo: los enlaces externos
     // se abren en pestaña nueva sin darles acceso a window.opener. Los

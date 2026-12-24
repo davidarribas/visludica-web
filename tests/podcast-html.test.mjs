@@ -102,3 +102,12 @@ test("ningún episodio del snapshot deja residuos peligrosos tras sanitizar", as
     assert.doesNotMatch(out, /<iframe/, `iframe en ${episode.slug}`);
   }
 });
+
+test("los píxeles de seguimiento de 1×1 no llegan a la web, pero las imágenes normales sí", () => {
+  const out = sanitizeRssHtml(
+    '<p>hola<img src="http://ir-es.amazon-adsystem.com/e/ir?t=x" alt="" width="1" height="1" /></p><img src="https://ejemplo.com/foto.jpg" alt="foto" />',
+  );
+  assert.doesNotMatch(out, /amazon-adsystem/);
+  assert.match(out, /<p>hola<\/p>/);
+  assert.match(out, /foto\.jpg/);
+});

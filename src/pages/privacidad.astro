@@ -11,7 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <header class="page-header">
         <span class="label">Información legal</span>
         <h1>Política de privacidad</h1>
-        <p class="legal-updated">Última actualización: 30 de octubre de 2026</p>
+        <p class="legal-updated">Última actualización: 24 de diciembre de 2026</p>
       </header>
 
       <div class="prose legal-content">
@@ -37,14 +37,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           (<code>localStorage</code>) para recordarla la próxima vez. Ese valor no sale del
           navegador, no se envía a ningún servidor y desaparece si borras los datos del sitio.
         </p>
-
-        <h2>El reproductor de los episodios</h2>
         <p>
-          El podcast se aloja en <strong>Captivate</strong> y esta web consume su feed RSS. En
-          las páginas de episodio se incrusta el reproductor de Captivate
-          (<code>player.captivate.fm</code>): al abrir una de esas páginas, tu navegador se
-          conecta directamente a los servidores de Captivate, que pueden registrar esa
-          petición conforme a su propia política de privacidad. Las demás plataformas donde se
+          Lo único que tu navegador pide a un servicio externo son las carátulas y el
+          reproductor de los episodios, que vienen de Captivate, como se explica a
+          continuación.
+        </p>
+
+        <h2>Las carátulas y el reproductor de los episodios</h2>
+        <p>
+          El podcast se aloja en <strong>Captivate</strong> y esta web consume su feed RSS. Las
+          carátulas de los episodios, que aparecen en la portada, en el archivo del podcast y
+          en las páginas de episodio, se cargan desde sus servidores
+          (<code>artwork.captivate.fm</code>). Las páginas de episodio incrustan además su
+          reproductor (<code>player.captivate.fm</code>), que puede guardar alguna cookie
+          técnica propia. En todas esas páginas tu navegador se conecta directamente a
+          Captivate, que puede registrar la petición conforme a su propia política de
+          privacidad. Las demás plataformas donde se
           publica el podcast —Spotify, Apple Podcasts, iVoox o YouTube— son servicios ajenos
           con sus propias políticas: esta web solo enlaza a ellos.
         </p>
@@ -163,7 +171,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           tratarían en ese servicio; hoy la votación es nativa de esta web.
         </p>
         <p>
-          Tanto Cloudflare como Captivate son empresas estadounidenses. La base de datos de
+          Cloudflare es una empresa estadounidense y Captivate, británica. La base de datos de
           la votación se creó con jurisdicción europea, pero el tratamiento por parte de
           estos proveedores puede implicar transferencias internacionales de datos, sujetas
           a las garantías previstas en sus respectivos acuerdos de tratamiento.
