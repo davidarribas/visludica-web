@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import {
   FEED_TIMEOUT_MS,
+  htmlToText,
   loadFeed,
   parseFeedXml,
   reviveSnapshot,
@@ -354,3 +355,10 @@ test("el timeout por defecto es un límite explícito y acotado", () => {
 async function rm_r(path) {
   await rm(path, { recursive: true, force: true });
 }
+
+test("el texto plano separa los bloques y decodifica las entidades una sola vez", () => {
+  assert.equal(
+    htmlToText("<p>Capítulos:</p><p>0:00 Intro</p><p>5:24 Salt &amp; Pepper&nbsp;<strong>Games</strong><br>fin &#8211; &amp;lt;</p>"),
+    "Capítulos: 0:00 Intro 5:24 Salt & Pepper Games fin – &lt;",
+  );
+});

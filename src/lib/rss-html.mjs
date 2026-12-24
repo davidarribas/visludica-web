@@ -7,6 +7,12 @@
 
 import sanitizeHtml from 'sanitize-html';
 
+// Direcciones de la web anterior (WordPress) que ya no existen y darían 404.
+const LEGACY_URL =
+  /^https?:\/\/(?:www\.)?visludica\.com\/(?:\d{4}\/|wp-content\/|foro\b|feudalia\b|audios\/|producto\/|podcast\/\d+\b)/i;
+
+const EXTERNAL_LINK = { target: '_blank', rel: 'noopener noreferrer' };
+
 const SANITIZE_OPTIONS = {
   allowedTags: [
     'p', 'br', 'a',
@@ -33,10 +39,12 @@ const SANITIZE_OPTIONS = {
     // valores canónicos que fija este transform.
     a: (tagName, attribs) => {
       const { target, rel, ...rest } = attribs;
+      // `span` no está en la allowlist: queda el texto, sin el enlace roto.
+      if (LEGACY_URL.test(rest.href ?? '')) return { tagName: 'span', attribs: {} };
       if (/^https?:\/\//i.test(rest.href ?? '')) {
         return {
           tagName: 'a',
-          attribs: { ...rest, target: '_blank', rel: 'noopener noreferrer' },
+          attribs: { ...rest, ...EXTERNAL_LINK },
         };
       }
       return { tagName: 'a', attribs: rest };
@@ -49,9 +57,20 @@ export function sanitizeRssHtml(raw) {
   return sanitizeHtml(raw, SANITIZE_OPTIONS);
 }
 
+// Enlaza las direcciones escritas como texto. Las etiquetas y los enlaces que ya
+// existen se consumen enteros y se devuelven intactos.
+function linkifyUrls(html) {
+  return html.replace(/(<a\b[\s\S]*?<\/a>|<[^>]+>)|https?:\/\/[^\s<]+/gi, (match, markup) => {
+    if (markup) return match;
+    const url = match.replace(/(?:&(?:quot|gt|lt);|[).,;:!?»”"'\]])+$/, '');
+    if (LEGACY_URL.test(url)) return match;
+    return `<a href="${url}" target="${EXTERNAL_LINK.target}" rel="${EXTERNAL_LINK.rel}">${url}</a>${match.slice(url.length)}`;
+  });
+}
+
 export function formatEpisodeHtml(sanitized) {
   if (!sanitized) return '';
-  return sanitized
+  return linkifyUrls(sanitized)
     // Tres o más <br> seguidos → salto de párrafo
     .replace(/(\s*<br\s*\/?>\s*){3,}/gi, '</p><p>')
     // Dos <br> seguidos → uno solo
