@@ -135,7 +135,7 @@ const {
         const meta = createMeta(item);
         if (meta.childElementCount > 0) link.append(meta);
 
-        const title = document.createElement('h3');
+        const title = document.createElement('h2');
         title.className = 'archive-result__title';
         title.textContent = item.title;
         link.append(title);
@@ -191,7 +191,8 @@ const {
     }
 
     function ensureLoaded() {
-      if (items || loading || loadFailed) return loading;
+      if (items || loading) return loading;
+      loadFailed = false; // tras un fallo, cada nuevo intento vuelve a pedir el índice
 
       loading = fetch(endpoint)
         .then((response) => {
@@ -217,7 +218,20 @@ const {
     input.addEventListener('input', () => {
       ensureLoaded();
       runSearch();
+      // La búsqueda viaja en la URL para no perderla al volver desde un resultado.
+      const url = new URL(location.href);
+      const query = input.value.trim();
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      history.replaceState(history.state, '', url);
     });
+
+    const initialQuery = new URLSearchParams(location.search).get('q');
+    if (initialQuery) {
+      input.value = initialQuery;
+      ensureLoaded();
+      runSearch();
+    }
   });
 </script>
 

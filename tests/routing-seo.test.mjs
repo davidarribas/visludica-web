@@ -132,3 +132,12 @@ test("el archivo del podcast se declara como PodcastSeries", async () => {
   assert.equal(data[0]["@type"], "PodcastSeries");
   assert.equal(data[0].webFeed, "https://feeds.captivate.fm/visludica/");
 });
+
+test("los buscadores enlazan a la URL final, con barra, y los estáticos con hash se cachean", async () => {
+  for (const section of ["noticias", "podcast"]) {
+    const items = JSON.parse(await readFile(join(root, "dist", section, "indice.json"), "utf8"));
+    assert.ok(items.every((item) => item.href.endsWith("/")), section);
+  }
+  const headers = await readFile(join(root, "dist/_headers"), "utf8");
+  assert.match(headers, /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m);
+});

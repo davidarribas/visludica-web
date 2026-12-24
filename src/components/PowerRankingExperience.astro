@@ -381,7 +381,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                       <section>
                         <h3>{section.title}</h3>
                         {section.monthlyTop10 && (
-                          <div class="ranking-table-scroll chronicle-top10">
+                          <div class="ranking-table-scroll chronicle-top10" tabindex="0" role="region" aria-label={`Tabla: TOP 10 mensual de ${copy.name}`}>
                             <table aria-label={`TOP 10 mensual de ${copy.name}`}>
                               <thead><tr><th scope="col">Puesto</th><th scope="col">Juego</th><th scope="col">Puntos</th><th scope="col">Normalizado</th></tr></thead>
                               <tbody>

@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
 
     return {
       title: ep.title,
-      href: `/podcast/${ep.slug}`,
+      href: `/podcast/${ep.slug}/`,
       date: ep.pubDate.toISOString(),
       description,
       searchText: buildSearchText(ep.title, description),

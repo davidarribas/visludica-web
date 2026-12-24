@@ -36,7 +36,7 @@ const { items, totalPages } = paginateEpisodes(episodes, 1, PAGE_SIZE);
       />
 
       <div class="episode-grid" data-archive-search-static>
-        {items.map(ep => <EpisodeCard episode={ep} />)}
+        {items.map(ep => <EpisodeCard episode={ep} heading="h2" />)}
       </div>
 
       {totalPages > 1 && (

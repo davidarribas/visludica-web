@@ -38,7 +38,7 @@ const { items } = paginateEpisodes(episodes, pageNum, PAGE_SIZE);
       </header>
 
       <div class="episode-grid">
-        {items.map(ep => <EpisodeCard episode={ep} />)}
+        {items.map(ep => <EpisodeCard episode={ep} heading="h2" />)}
       </div>
 
       <nav class="pagination" aria-label="Paginación">

@@ -1,0 +1,4 @@
+# Astro pone un hash del contenido en el nombre de estos ficheros (fuentes,
+# estilos y scripts): si cambian, cambia su URL, así que no hay que revalidarlos.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
