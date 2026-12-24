@@ -74,6 +74,20 @@ function extractCaptivateId(guid, audioUrl = '') {
   return uuidMatch ? uuidMatch[0] : guid;
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+// HTML de las notas → texto plano: los cierres de bloque separan palabras (sin
+// ellos los capítulos salían pegados) y las entidades se decodifican una vez.
+export function htmlToText(html) {
+  return String(html)
+    .replace(/<(?:br|\/?(?:p|div|li|ul|ol|h[1-6]|blockquote))\b[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (_, dec, hex, name) =>
+      name ? ENTITIES[name.toLowerCase()] : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // Parsea el XML del feed y devuelve la colección validada de episodios.
 // Lanza si el XML no es parseable o no contiene una colección mínima válida.
 export function parseFeedXml(xml) {
@@ -102,9 +116,7 @@ export function parseFeedXml(xml) {
     const slug =
       slugCount[rawSlug] > 1 ? `${rawSlug}-${slugCount[rawSlug]}` : rawSlug;
 
-    const description = String(
-      item['itunes:summary'] ?? item.description ?? ''
-    ).replace(/<[^>]+>/g, '').trim();
+    const description = htmlToText(item['itunes:summary'] ?? item.description ?? '');
 
     return {
       title: String(item.title ?? ''),

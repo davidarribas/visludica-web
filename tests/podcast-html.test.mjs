@@ -111,3 +111,23 @@ test("los píxeles de seguimiento de 1×1 no llegan a la web, pero las imágenes
   assert.match(out, /<p>hola<\/p>/);
   assert.match(out, /foto\.jpg/);
 });
+
+test("las direcciones escritas como texto se enlazan sin arrastrar la puntuación", () => {
+  const out = formatEpisodeHtml(sanitizeRssHtml(
+    '<p>Leaders: https://boardgamearena.com/gamepanel?game=leaders&amp;x=1 (y https://ejemplo.com/a).</p>' +
+    '<p><a href="https://ejemplo.com/b">https://ejemplo.com/b</a></p>',
+  ));
+  assert.match(out, /<a href="https:\/\/boardgamearena\.com\/gamepanel\?game=leaders&amp;x=1" target="_blank" rel="noopener noreferrer">/);
+  assert.match(out, /<a href="https:\/\/ejemplo\.com\/a"[^>]*>https:\/\/ejemplo\.com\/a<\/a>\)\.<\/p>/);
+  assert.equal(out.match(/<a /g).length, 3, "un enlace existente no se anida");
+});
+
+test("los enlaces a la web anterior quedan como texto y los actuales se conservan", () => {
+  const out = formatEpisodeHtml(sanitizeRssHtml(
+    '<a href="http://visludica.com/foro/">foro</a> <a href="http://visludica.com/2014/10/078/">ep. 78</a> ' +
+    'http://visludica.com/podcast/118 <a href="https://visludica.com/podcast/medici/">Medici</a>',
+  ));
+  assert.equal(out.match(/<a /g).length, 1);
+  assert.match(out, /foro ep\. 78 http:\/\/visludica\.com\/podcast\/118/);
+  assert.match(out, /href="https:\/\/visludica\.com\/podcast\/medici\/"/);
+});
