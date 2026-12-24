@@ -135,3 +135,8 @@ test('el runbook documenta Static Assets, la API independiente y el preflight de
   assert.match(source, /PENDIENTE DE\n+RATIFICACIÓN de David/);
   assert.doesNotMatch(source, /Cloudflare Pages despliega solo/);
 });
+
+test('el atributo hidden oculta también los botones: sin campaña, el CTA de votar no queda visible', async () => {
+  const globalCss = await readFile(join(root, 'src/styles/global.css'), 'utf8');
+  assert.match(globalCss, /^\[hidden\] \{ display: none !important; \}$/m);
+});
