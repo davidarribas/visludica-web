@@ -1,0 +1,102 @@
+# Aviso de episodios nuevos del podcast.
+#
+# Cada mañana mira el feed de Captivate. Si trae algún episodio que la web aún
+# no tiene:
+#   1. ejecuta el mismo podcast:refresh que se usa a mano (snapshot y slugs);
+#   2. pasa npm test: si falla, no hay PR;
+#   3. sube la rama podcast/episodio-nuevo y abre o actualiza su pull request.
+# No publica nada: el episodio sale en la web cuando David fusiona el PR, y ese
+# push a main lanza el workflow Web con la guarda de la votación.
+#
+# Mientras los episodios pendientes sean los mismos no toca el PR, aunque se
+# haya corregido a mano o se haya cerrado sin fusionar. Si el feed falla o le
+# faltan episodios, el workflow falla y GitHub avisa por correo.
+#
+# Los tests se ejecutan aquí porque en los PR que abre GITHUB_TOKEN el workflow
+# Web queda a la espera de aprobación.
+name: Podcast · episodio nuevo
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+      timezone: "Europe/Madrid"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: podcast-refresh
+  cancel-in-progress: false
+
+env:
+  BRANCH: podcast/episodio-nuevo
+
+jobs:
+  refresh:
+    name: Buscar episodios y abrir PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - name: Buscar episodios nuevos
+        id: buscar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for intento in 1 2 3; do
+            if node scripts/podcast-refresh.mjs --pr "$RUNNER_TEMP"; then break; fi
+            git checkout -q -- src/data/podcast
+            if [ "$intento" = 3 ]; then exit 1; fi
+            sleep "${ESPERA:-60}"
+          done
+          if [ ! -f "$RUNNER_TEMP/pr-title.txt" ]; then
+            echo "Sin episodios nuevos." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          guids() { jq -cS '.slugs | keys'; }
+          registro=src/data/podcast/slug-registry.json
+          if git fetch -q --depth=1 origin "$BRANCH" 2>/dev/null; then
+            tip="$(git rev-parse FETCH_HEAD)"
+            prs="$(gh pr list --head "$BRANCH" --state all --json headRefOid --jq '.[].headRefOid')"
+            if [ "$(git show "$tip:$registro" | guids)" = "$(guids < "$registro")" ] && grep -qx "$tip" <<<"$prs"; then
+              echo "Esos episodios ya tienen su PR." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          echo "pendiente=true" >> "$GITHUB_OUTPUT"
+
+      - name: Validar, construir y probar
+        if: steps.buscar.outputs.pendiente == 'true'
+        run: npm test
+
+      - name: Subir la rama y abrir o actualizar el pull request
+        if: steps.buscar.outputs.pendiente == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="$(cat "$RUNNER_TEMP/pr-title.txt")"
+          body="$RUNNER_TEMP/pr-body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q -C "$BRANCH"
+          git add src/data/podcast
+          git commit -q -m "$title"
+          git push --force origin "$BRANCH"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$title" --body-file "$body"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$body"
+            number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          fi
+          gh pr edit "$number" --add-assignee "$GITHUB_REPOSITORY_OWNER" || true
+          gh pr edit "$number" --add-reviewer "$GITHUB_REPOSITORY_OWNER" || true
+          { echo "### PR #$number"; echo; cat "$body"; } >> "$GITHUB_STEP_SUMMARY"

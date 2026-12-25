@@ -53,7 +53,7 @@ distinta:
 
 ```text
 noticias        Markdown en src/content/news/ — se escriben a mano
-podcast         feed de Captivate — paso manual, ver abajo
+podcast         feed de Captivate — PR automático que hay que fusionar, ver abajo
 power ranking   artefacto importado del repositorio del motor
 ```
 
@@ -66,7 +66,9 @@ npm run podcast:refresh
 ```
 
 que le asigna un slug estable y actualiza los dos ficheros, para commitear
-después. Si el último episodio de la web parece viejo, es casi siempre esto.
+después. `.github/workflows/podcast.yml` lo hace cada mañana y, si hay episodio
+nuevo, abre un PR desde `podcast/episodio-nuevo`; se publica al fusionarlo. Si el
+último episodio de la web parece viejo, mira si hay un PR pendiente.
 El script sustituye el snapshot entero por lo que devuelva el feed, así que
 comprueba que el feed trae todos los episodios antes de fiarte del resultado.
 

@@ -70,6 +70,15 @@ Requisitos en GitHub: *Settings → Actions → General → Workflow permissions
 
 Codex puede usar el mismo script en local: `npm run news:materialize -- pieza.json`.
 
+## Podcast: episodios nuevos
+
+`.github/workflows/podcast.yml` mira el feed cada día a las 11:17 (hora de Madrid). Si hay un episodio que la web no tiene, ejecuta `npm run podcast:refresh`, pasa `npm test` y abre un PR desde `podcast/episodio-nuevo` con David asignado. Fusionarlo publica la web.
+
+- **Lanzarlo a mano:** *Actions → Podcast · episodio nuevo → Run workflow*, o `npm run podcast:refresh` en local.
+- **Descartar un aviso:** cerrar el PR sin borrar la rama; no se repite hasta que haya otro episodio.
+- **Si falla** (feed caído o al que le faltan episodios), no abre PR y GitHub avisa por correo.
+- GitHub apaga las tareas programadas de un repositorio público tras 60 días sin actividad; se reactivan en *Actions*.
+
 ## Comandos
 
 ```sh
