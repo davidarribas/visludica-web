@@ -77,21 +77,13 @@ function voterHistoryItem(value, path) {
   for (const key of ['valid_voters', 'distinct_games', 'total_points']) integer(value[key], `${path}.${key}`);
 }
 
-function baseRankRow(value, path, periodRequired = false) {
-  const keys = periodRequired
-    ? ['period_id', 'position', 'game_id', 'points', 'normalized', 'n1', 'n2', 'n3', 'voters']
-    : ['position', 'game_id', 'points', 'normalized', 'n1', 'n2', 'n3', 'voters'];
-  exactKeys(value, path, keys);
-  if (periodRequired) string(value.period_id, `${path}.period_id`, PERIOD);
+function historyRow(value, path) {
+  exactKeys(value, path, ['period_id', 'position', 'game_id', 'points', 'normalized', 'n1', 'n2', 'n3', 'voters']);
+  string(value.period_id, `${path}.period_id`, PERIOD);
   integer(value.position, `${path}.position`, 1);
   gameId(value.game_id, `${path}.game_id`);
   for (const key of ['points', 'n1', 'n2', 'n3', 'voters']) integer(value[key], `${path}.${key}`);
   decimal(value.normalized, `${path}.normalized`);
-}
-
-function monthlyRow(value, path) {
-  baseRankRow(value, path);
-  // baseRankRow deliberately validates exact keys before movement is required.
 }
 
 function validateProject(project, projectId, path) {
@@ -116,7 +108,7 @@ function validateProject(project, projectId, path) {
   });
 
   array(project.history, `${path}.history`).forEach((row, index) => {
-    baseRankRow(row, `${path}.history[${index}]`, true);
+    historyRow(row, `${path}.history[${index}]`);
     if (!gameIds.has(row.game_id)) invalid(`${path}.history[${index}].game_id`, 'juego no declarado');
   });
   nonEmptyArray(project.monthly_ranking, `${path}.monthly_ranking`).forEach((row, index) => {

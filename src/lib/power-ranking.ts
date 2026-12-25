@@ -124,10 +124,6 @@ export const editions = editionIds.map(buildEdition);
 
 export const latestEdition = editions[0];
 
-export function getEdition(year: number, month: number) {
-  return editions.find((edition) => edition.year === year && edition.month === month);
-}
-
 export function gameTitle(project: any, gameId: string) {
   return project.games[gameId]?.title ?? gameId;
 }
