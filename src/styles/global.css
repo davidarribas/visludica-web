@@ -125,18 +125,9 @@ a:hover { color: var(--color-accent); }
   color: var(--color-text);
 }
 
-/* Superficie neobrutalista reutilizable: tarjeta con borde y sombra dura */
-.nb-card {
-  background: var(--color-surface);
-  border: var(--border);
-  box-shadow: var(--shadow-md);
-}
-.nb-lift { transition: transform var(--transition), box-shadow var(--transition); }
-.nb-lift:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
-
 @media (prefers-reduced-motion: reduce) {
-  .btn, .nb-lift { transition: none; }
-  .btn:hover, .btn:active, .nb-lift:hover { transform: none; }
+  .btn { transition: none; }
+  .btn:hover, .btn:active { transform: none; }
 }
 
 /* Separador de sección */
@@ -145,8 +136,6 @@ a:hover { color: var(--color-accent); }
 
 /* Texto secundario */
 .text-secondary { color: var(--color-text-secondary); }
-.text-sm { font-size: var(--text-sm); }
-.text-xs { font-size: var(--text-xs); }
 
 /* Etiqueta: Space Mono sobre blanco, borde de tinta de 1,5px */
 .label {

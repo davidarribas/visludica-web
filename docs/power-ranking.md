@@ -5,7 +5,6 @@ tener que releer el código.
 
 - [Dónde encaja este repo](#dónde-encaja-este-repo)
 - [Runbook mensual (`public-results-v1`)](#runbook-mensual-public-results-v1)
-- [Ruta legacy de Excel](#ruta-legacy-de-excel)
 - [Esquema legacy de `data.json`](#esquema-legacy-de-datajson)
 - [Fórmulas y presentación](#fórmulas-y-presentación)
 - [Campos de `editorial.ts`](#campos-de-editorialts)
@@ -114,81 +113,13 @@ Debe aparecer la ruta nueva (`/power-ranking/2026/08/`) y `/power-ranking/` debe
 la edición nueva. El despliegue de la web es manual; véase
 [Hosting y despliegue web](#hosting-y-despliegue-web).
 
-## Ruta legacy de Excel
-
-`npm run ranking:import` y [`scripts/import-power-ranking.mjs`](../scripts/import-power-ranking.mjs)
-se conservan exclusivamente para las ediciones históricas que ya dependen de
-`data.json`. No son el procedimiento de publicación de una nueva edición con
-`public-results-v1`.
-
-### Errores del importador legacy
-
-El script valida los datos antes de escribir nada
-([`validateProject`](../scripts/import-power-ranking.mjs)). Si falla, no se genera el
-`data.json` y el mensaje indica el proyecto afectado.
-
-| Mensaje | Causa | Arreglo |
-|---|---|---|
-| `No se encontró una hoja que coincida con /…/` | El nombre de una hoja del Excel no casa con el patrón esperado | Renombrar la hoja siguiendo [Qué exigen los Excel](#qué-exigen-los-excel) |
-| `No se encontró la cabecera Pos, Juego, … en <hoja>` | Falta una columna obligatoria, o la fila de cabecera está por debajo de la fila 15 | Revisar los títulos de columna y subir la cabecera |
-| `No se encontró la cabecera Palmarés o Acumulado en <hoja>` | El histórico no contiene la columna anual | Añadir `Acumulado <año>`; los libros antiguos con `PALMARÉS` siguen siendo compatibles |
-| `Posiciones no consecutivas en <proyecto> / <vista>` | La columna `Pos` tiene huecos, repeticiones o filas intercaladas | Recalcular las posiciones en el Excel (1, 2, 3… sin saltos) |
-| `No hay resultados para <proyecto>` | La hoja existe pero no ha salido ninguna fila válida | Comprobar que hay datos bajo la cabecera y que `Pos` es numérico |
-| `Los puntos de <proyecto> no cuadran: X frente a Y` | La suma de la columna `Pts` no coincide con el «Puntos totales» de la cabecera de la hoja mensual | Corregir el bloque de estadísticas o revisar filas perdidas |
-| `El número de votantes no es válido` | Falta «Votantes» en la cabecera (Vis Lúdica) o la fila `Votos de guerra` del histórico no tiene valor para ese mes (Vis Bélica) | Rellenar el dato en el Excel |
-| `Falta --main` / `Año o mes no válidos` | Argumento ausente o mal formado | Revisar el comando |
-
----
-
-## Qué exigen los Excel (legacy)
-
-Es la parte más frágil del pipeline: el importador localiza las hojas por su **nombre**,
-usando expresiones regulares con el mes en español y sin distinguir mayúsculas.
-
-### Nombres de hoja
-
-|  | Vis Lúdica (`--main`) | Vis Bélica (`--belica`) |
-|---|---|---|
-| Mensual | `Ranking <mes> <año>` | `Ranking Vis Bélica <mes>` |
-| Power | `Power Ranking <mes>` | `Power Ranking Vis Bélica <mes>` |
-| Histórico | `Histórico <año>` | `Histórico Vis Bélica` |
-
-Ejemplos reales de julio 2026: `Ranking julio 2026`, `Power Ranking julio`,
-`Histórico 2026`, `Ranking Vis Bélica julio`, `Power Ranking Vis Bélica julio`,
-`Histórico Vis Bélica`.
-
-El libro debe conservar además la hoja Power del **mes anterior** (`Power Ranking junio`),
-que es de donde salen los movimientos. Si no está, el importador recalcula las posiciones
-del mes anterior con la fórmula POWER; el resultado es aproximado, no idéntico.
-
-### Cabeceras obligatorias
-
-Se buscan en las **15 primeras filas** de cada hoja, sin distinguir mayúsculas ni acentos
-del propio texto de la celda.
-
-| Hoja | Columnas que deben existir | Columnas opcionales que se leen si están |
-|---|---|---|
-| Mensual | `Pos`, `Juego` | `Pts`, `Norm.` (o `Norm`), `Nº1`, `Nº2`, `Nº3`, `Votos`, `Var.` |
-| Power | `Pos`, `Juego`, `Score` | — |
-| Histórico | `Juego`, `POWER`, `Acumulado <año>` (o `PALMARÉS` en libros antiguos) | `Ene`, `Feb`, `Mar`, `Abr`, `May`, `Jun`, `Jul`, `Ago`, `Sep`, `Oct`, `Nov`, `Dic`, `Meses` |
-
-La columna `Var.` admite `NEW`, `=`, `+3`, `-7` y similares. Un `=` o un `0` se guardan
-como `0`; `NEW` se guarda como la cadena `"NEW"`.
-
-### Filas especiales
-
-- **Histórico** — las filas cuyo nombre de juego sea `Votantes`, `Votos de guerra` o `Votantes con wargame` no se
-  tratan como juegos: alimentan `voterHistory`, la evolución de participación mes a mes (y
-  las barras que se ven en Vis Bélica). Las tres etiquetas son compatibles; por convención
-  se usa `Votantes` en Vis Lúdica y `Votantes con wargame` en Vis Bélica.
-- **Hoja mensual de Vis Lúdica** — en las **5 primeras filas** debe haber un bloque de
-  pares etiqueta/valor con `Votantes`, `Juegos distintos` y `Puntos totales`. De ahí salen
-  las tres tarjetas de estadísticas de la web. En Vis Bélica no hace falta: se calculan
-  desde el histórico y el propio ranking.
-
 ---
 
 ## Esquema legacy de `data.json`
+
+Junio y julio de 2026 se importaron desde Excel, antes de `public-results-v1`, y se publican
+desde su `data.json`. El importador se retiró en diciembre de 2026: estos ficheros ya no se
+regeneran y toda edición nueva llega con `public-results.json`.
 
 ```jsonc
 {
@@ -583,16 +514,12 @@ del rollback web.
 
 ## Trampas conocidas
 
-- **Las notas del podio se enlazan por slug.** Si en el Excel cambia el título de un juego,
-  cambia el slug y la nota correspondiente **desaparece en silencio**: no hay error de
-  build. Después de importar, conviene mirar el podio de cada vista.
+- **Las notas del podio se enlazan por el id del juego** (`vlg_*`; en junio y julio, el
+  slug). Si la clave no coincide, la nota **desaparece en silencio**: no hay error de build.
+  Al preparar una edición, conviene mirar el podio de cada vista.
 - **Los juegos con título numérico generan ids numéricos** (`504`, `1825`, `1830`, `1846`,
   `1882`). Son válidos, pero al escribirlos como clave en `notes` hay que citarlos:
   `'1830': '…'`.
-- **El histórico agrupa duplicados quedándose con el máximo.** Si el mismo juego aparece dos
-  veces con distinta grafía, para cada mes se conserva el valor **mayor**, no la suma. Si
-  los dos registros tienen datos reales, se pierde información: mejor unificar el nombre en
-  el Excel.
 - **Cuidado al citar el índice en la prosa.** Julio 2026 escribe «un índice de 0,1855»
   mientras la tabla de al lado muestra `18,6`: son el mismo número en escalas distintas.
   Conviene elegir una y mantenerla.

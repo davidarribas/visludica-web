@@ -14,7 +14,6 @@
     "test": "npm run build && node --test tests/*.test.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "ranking:import": "node scripts/import-power-ranking.mjs",
     "podcast:refresh": "node scripts/podcast-refresh.mjs",
     "news:materialize": "node scripts/news-materialize.mjs",
     "news:publish": "node scripts/news-publish.mjs"

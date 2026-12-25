@@ -3,18 +3,17 @@ interface Props {
   href: string;
   label: string;
   description: string;
-  external?: boolean;
-  icon?: 'youtube' | 'telegram' | 'twitch' | 'substack' | 'spotify' | 'apple' | 'rss' | 'link';
+  icon?: 'youtube' | 'telegram' | 'twitch' | 'substack' | 'rss' | 'link';
 }
 
-const { href, label, description, external = true, icon = 'link' } = Astro.props;
+const { href, label, description, icon = 'link' } = Astro.props;
 ---
 
 <a
   href={href}
   class="community-card"
-  target={external ? '_blank' : undefined}
-  rel={external ? 'noopener noreferrer' : undefined}
+  target="_blank"
+  rel="noopener noreferrer"
 >
   <div class="community-card__icon" aria-hidden="true">
     {icon === 'youtube' && (

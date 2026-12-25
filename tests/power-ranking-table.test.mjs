@@ -1,11 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { tableStatus } from "../src/lib/power-ranking/ranking-table.mjs";
 
-const root = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const componentSource = () => readFile(
   new URL("../src/components/PowerRankingExperience.astro", import.meta.url),
   "utf8",

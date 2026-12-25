@@ -24,8 +24,6 @@ export interface FeedMeta {
   imageUrl: string;
 }
 
-export type FeedSource = 'remote' | 'snapshot';
-
 // La URL y el snapshot se pueden redirigir por entorno para construir sin
 // acceso a Captivate (p. ej. PODCAST_FEED_URL=https://feeds.captivate.invalid/
 // fuerza el camino de fallback con el snapshot last-known-good).
@@ -34,7 +32,7 @@ const snapshotPath = process.env.PODCAST_SNAPSHOT_PATH ?? DEFAULT_SNAPSHOT_PATH;
 
 // Una sola obtención por proceso: todas las páginas del build comparten este
 // resultado, así el feed remoto se descarga como máximo una vez.
-let _cache: Promise<{ episodes: Episode[]; meta: FeedMeta; source: FeedSource; fetchedAt?: Date }> | null = null;
+let _cache: Promise<{ episodes: Episode[]; meta: FeedMeta }> | null = null;
 
 async function getFeed() {
   if (!_cache) {
@@ -51,11 +49,6 @@ export async function getEpisodes(): Promise<Episode[]> {
 export async function getFeedMeta(): Promise<FeedMeta> {
   const { meta } = await getFeed();
   return meta as FeedMeta;
-}
-
-export async function getEpisodeBySlug(slug: string): Promise<Episode | undefined> {
-  const episodes = await getEpisodes();
-  return episodes.find((ep) => ep.slug === slug);
 }
 
 export function paginateEpisodes(
