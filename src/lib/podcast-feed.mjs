@@ -352,7 +352,47 @@ export async function refreshFeed({
     log.log(`[podcast] Nuevos episodios registrados: ${assigned.map((item) => `«${item.title}» → /podcast/${item.slug}/`).join(', ')}`);
   }
   log.log(`Registro de slugs actualizado (${Object.keys(slugs).length} episodios registrados, ${assigned.length} nuevos). Snapshot: ${snapshotPath}`);
-  return { total: episodes.length, assigned, registry: { version: REGISTRY_VERSION, slugs } };
+  return { total: episodes.length, episodes, assigned, registry: { version: REGISTRY_VERSION, slugs } };
+}
+
+// Título y cuerpo del PR que abre `.github/workflows/podcast.yml` con los
+// episodios recién registrados. `before` y `after` son los episodios del
+// snapshot anterior y del nuevo. Devuelve null si no hay nada que publicar y
+// lanza si el feed ha perdido episodios: en ese caso nadie lo revisaría a mano.
+export function describeNewEpisodes({ assigned, before, after }) {
+  if (!assigned.length) return null;
+  const present = new Set(after.map((episode) => episode.guid));
+  const lost = before.filter((episode) => !present.has(episode.guid));
+  if (lost.length) {
+    throw new Error(
+      `al feed le faltan ${lost.length} episodio(s) que la web ya tiene: ` +
+      lost.slice(0, 5).map((episode) => `«${episode.title}»`).join(', '),
+    );
+  }
+
+  const oneLine = (text) => String(text).replace(/\s+/g, ' ').trim();
+  const guids = new Set(assigned.map((item) => item.guid));
+  const episodes = after.filter((episode) => guids.has(episode.guid));
+  const date = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' });
+  return {
+    title: episodes.length === 1
+      ? `Podcast: ${oneLine(episodes[0].title)}`
+      : `Podcast: ${episodes.length} episodios nuevos`,
+    body: [
+      episodes.length === 1
+        ? 'Hay un episodio nuevo en Captivate que la web todavía no tiene.'
+        : `Hay ${episodes.length} episodios nuevos en Captivate que la web todavía no tiene.`,
+      '',
+      ...episodes.map((episode) =>
+        `- **${oneLine(episode.title)}** (${date.format(new Date(episode.pubDate))}), en \`/podcast/${episode.slug}/\`. ` +
+        `[Vista previa](https://podcast-episodio-nuevo-visludica-web.arribas-david.workers.dev/podcast/${episode.slug}/), lista en unos minutos.`),
+      '',
+      '**Fusionar este PR publica la web.** La dirección del episodio queda fija al publicarlo: si tiene una errata, corrígela antes en `src/data/podcast/`.',
+      '',
+      'Los tests ya han pasado antes de abrir este PR. Si GitHub pide aprobar los workflows, no hace falta.',
+      '',
+    ].join('\n'),
+  };
 }
 
 // Punto de entrada: feed remoto con fallback al snapshot last-known-good y

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import {
   assignNewSlug,
+  describeNewEpisodes,
   loadFeed,
   loadRegistry,
   parseFeedXml,
@@ -329,4 +330,22 @@ test("refresh asigna el slug definitivo al GUID nuevo y el build posterior lo pu
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
+});
+
+// ——— Aviso de episodios nuevos (.github/workflows/podcast.yml) ———
+
+test("el PR de episodios nuevos los nombra con su URL, y no se abre sin novedades ni con un feed incompleto", () => {
+  const viejo = { guid: "a", title: "Viejo", slug: "viejo", pubDate: "2026-12-01T09:00:00.000Z" };
+  const nuevo = { guid: "b", title: "Nuevo\n y  mejor", slug: "nuevo-y-mejor", pubDate: "2026-12-23T23:30:00.000Z" };
+  const otro = { guid: "c", title: "Otro", slug: "otro", pubDate: "2026-12-24T09:00:00.000Z" };
+
+  assert.equal(describeNewEpisodes({ assigned: [], before: [viejo, nuevo], after: [viejo] }), null);
+
+  const uno = describeNewEpisodes({ assigned: [nuevo], before: [viejo], after: [nuevo, viejo] });
+  assert.equal(uno.title, "Podcast: Nuevo y mejor");
+  assert.match(uno.body, /\*\*Nuevo y mejor\*\* \(24 de diciembre de 2026\), en `\/podcast\/nuevo-y-mejor\/`/);
+  assert.doesNotMatch(uno.body, /Viejo/);
+
+  assert.equal(describeNewEpisodes({ assigned: [nuevo, otro], before: [viejo], after: [otro, nuevo, viejo] }).title, "Podcast: 2 episodios nuevos");
+  assert.throws(() => describeNewEpisodes({ assigned: [nuevo], before: [viejo], after: [nuevo] }), /faltan 1 episodio.*«Viejo»/);
 });
