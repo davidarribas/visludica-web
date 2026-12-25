@@ -4,7 +4,7 @@ const GAME_ID = /^vlg_[0-9]{6}$/;
 const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const MONTH_LABELS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-/** Falla pronto: una edición declarada v1 nunca debe pasar por el importador XLSX. */
+/** Falla pronto: una edición declarada v1 nunca cae a los datos legacy. */
 function invalid(path, message) {
   throw new Error(`public-results-v1 inválido en ${path}: ${message}`);
 }

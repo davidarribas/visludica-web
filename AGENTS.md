@@ -72,8 +72,8 @@ nuevo, abre un PR desde `podcast/episodio-nuevo`; se publica al fusionarlo. Si e
 El script sustituye el snapshot entero por lo que devuelva el feed, así que
 comprueba que el feed trae todos los episodios antes de fiarte del resultado.
 
-El Power Ranking se importa con `npm run ranking:import` desde los artefactos
-que produce `/Volumes/Dyson/Vibe/visludica-power-ranking`. El detalle está en
+El Power Ranking se publica copiando en `src/data/power-ranking/YYYY-MM/` los
+artefactos que produce `/Volumes/Dyson/Vibe/visludica-power-ranking`. El detalle está en
 `docs/power-ranking.md`, que es la fuente de verdad.
 
 `src/data/power-ranking/participation.mjs` decide si la web muestra el
