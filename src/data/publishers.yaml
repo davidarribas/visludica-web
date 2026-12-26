@@ -57,7 +57,8 @@
 
 - name: DV Games
   slug: dv-games
-  aliases: []
+  aliases:
+    - dV Giochi
 
 - name: CMYK
   slug: cmyk
@@ -141,4 +142,40 @@
 
 - name: NAC Wargames
   slug: nac-wargames
+  aliases: []
+
+- name: PlayMonster
+  slug: playmonster
+  aliases: []
+
+- name: Fantasy Flight Games
+  slug: fantasy-flight-games
+  aliases: []
+
+- name: Monolith
+  slug: monolith
+  aliases: []
+
+- name: Atomic Mass Games
+  slug: atomic-mass-games
+  aliases: []
+
+- name: Guillotine Games
+  slug: guillotine-games
+  aliases: []
+
+- name: Topi Games
+  slug: topi-games
+  aliases: []
+
+- name: Korea Board Games
+  slug: korea-board-games
+  aliases: []
+
+- name: Allplay
+  slug: allplay
+  aliases: []
+
+- name: Dire Wolf Digital
+  slug: dire-wolf-digital
   aliases: []
