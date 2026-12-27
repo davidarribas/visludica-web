@@ -235,7 +235,8 @@ decaimiento. Llega en `total_ranking` y sólo desde la edición de enero de 2027
 coincide con el anual, así que ni el motor lo emite ni la web enseña la pestaña. La web tiene
 que estar desplegada con este soporte antes de importar 2027-01. En esas ediciones el
 histórico del contrato trae la serie completa; `history` conserva los doce meses del año y
-`series` la serie entera, que es la que usan las tiras de cuatro meses y las sparklines.
+`series` la serie entera, que es la que usan las tiras de cuatro meses y las sparklines de
+Power y del total. El anual sólo enseña los meses de su año.
 
 **Presentación** — la web multiplica solo el índice POWER por 100 y lo muestra con un decimal
 ([`formatIndex`](../src/lib/power-ranking.ts)). Un `score` de `0,1855` en los datos se lee

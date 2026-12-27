@@ -260,7 +260,7 @@ function sparklineSvg(months: Array<number | string | null>) {
                       )}
                       {view.id !== 'monthly' && (
                         <ul class="month-strip" aria-label="Últimos cuatro meses">
-                          {recentMonths(project, row.id, edition.month).map((month: any) => (
+                          {recentMonths(project, view.id, row.id, edition.month).map((month: any) => (
                             <li class:list={{ 'month-strip--empty': month.value === null }}>
                               <span>{month.label}</span>
                               <strong>{month.value === null ? '—' : formatIndex(month.value)}</strong>
@@ -324,7 +324,7 @@ function sparklineSvg(months: Array<number | string | null>) {
                                   <span
                                     class="table-history"
                                     role="img"
-                                    aria-label={sparklineLabel(recentMonths(project, row.id, edition.month))}
+                                    aria-label={sparklineLabel(recentMonths(project, view.id, row.id, edition.month))}
                                     set:html={sparklineSvg(sparklineMonths(project, view.id, row.id, edition.month))}
                                   />
                                 )}

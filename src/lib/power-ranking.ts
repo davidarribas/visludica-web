@@ -225,9 +225,10 @@ export function presentRow(
 }
 
 // Últimos cuatro meses de un juego. Desde 2027 la serie cruza el año, así que en
-// enero se ven también octubre, noviembre y diciembre.
-export function recentMonths(project: any, gameId: string, editionMonth: number) {
-  if (!project.periods) return monthsForGame(project.games[gameId]?.history ?? [], editionMonth);
+// enero se ven también octubre, noviembre y diciembre. El anual no: sólo enseña
+// meses que suman en su propia tabla.
+export function recentMonths(project: any, view: RankingView, gameId: string, editionMonth: number) {
+  if (!project.periods || view === 'annual') return monthsForGame(project.games[gameId]?.history ?? [], editionMonth);
   const series = project.games[gameId]?.series ?? [];
   return project.periods.map((period: any, index: number) => ({ label: period.label, value: series[index] ?? null })).slice(-4);
 }
