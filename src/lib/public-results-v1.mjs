@@ -86,11 +86,30 @@ function historyRow(value, path) {
   decimal(value.normalized, `${path}.normalized`);
 }
 
-function validateProject(project, projectId, path) {
+// El Acumulado total sólo existe cuando la serie cruza un año: hasta entonces
+// coincide con el anual y el motor no lo emite.
+function spansYears(project, periodId) {
+  return project.voter_history.some((item) => item.period_id.slice(0, 4) < periodId.slice(0, 4));
+}
+
+function accumulatedRows(rows, path, scoreKey, gameIds) {
+  nonEmptyArray(rows, path).forEach((row, index) => {
+    exactKeys(row, `${path}[${index}]`, ['position', 'game_id', scoreKey, 'months_present', 'top3_months', 'n1_total', 'movement']);
+    integer(row.position, `${path}[${index}].position`, 1);
+    gameId(row.game_id, `${path}[${index}].game_id`);
+    decimal(row[scoreKey], `${path}[${index}].${scoreKey}`);
+    for (const key of ['months_present', 'top3_months', 'n1_total']) integer(row[key], `${path}[${index}].${key}`);
+    movement(row.movement, `${path}[${index}].movement`);
+    if (!gameIds.has(row.game_id)) invalid(`${path}[${index}].game_id`, 'juego no declarado');
+  });
+}
+
+function validateProject(project, projectId, path, periodId) {
   exactKeys(project, path, [
     'project_id', 'display_name', 'stats', 'voter_history', 'games', 'history',
     'monthly_ranking', 'power_ranking', 'annual_ranking', 'departures',
     'power_departures', 'annual_departures', 'tie_groups',
+    ...('total_ranking' in object(project, path) ? ['total_ranking'] : []),
   ]);
   string(project.project_id, `${path}.project_id`);
   if (project.project_id !== projectId) invalid(`${path}.project_id`, 'no coincide con su clave de proyecto');
@@ -130,15 +149,11 @@ function validateProject(project, projectId, path) {
     movement(row.movement, `${path}.power_ranking[${index}].movement`);
     if (!gameIds.has(row.game_id)) invalid(`${path}.power_ranking[${index}].game_id`, 'juego no declarado');
   });
-  nonEmptyArray(project.annual_ranking, `${path}.annual_ranking`).forEach((row, index) => {
-    exactKeys(row, `${path}.annual_ranking[${index}]`, ['position', 'game_id', 'annual', 'months_present', 'top3_months', 'n1_total', 'movement']);
-    integer(row.position, `${path}.annual_ranking[${index}].position`, 1);
-    gameId(row.game_id, `${path}.annual_ranking[${index}].game_id`);
-    decimal(row.annual, `${path}.annual_ranking[${index}].annual`);
-    for (const key of ['months_present', 'top3_months', 'n1_total']) integer(row[key], `${path}.annual_ranking[${index}].${key}`);
-    movement(row.movement, `${path}.annual_ranking[${index}].movement`);
-    if (!gameIds.has(row.game_id)) invalid(`${path}.annual_ranking[${index}].game_id`, 'juego no declarado');
-  });
+  accumulatedRows(project.annual_ranking, `${path}.annual_ranking`, 'annual', gameIds);
+  if (spansYears(project, periodId) !== ('total_ranking' in project)) {
+    invalid(`${path}.total_ranking`, 'debe acompañar a un histórico de varios años, y sólo a él');
+  }
+  if ('total_ranking' in project) accumulatedRows(project.total_ranking, `${path}.total_ranking`, 'total', gameIds);
   for (const field of ['departures', 'power_departures', 'annual_departures']) {
     array(project[field], `${path}.${field}`).forEach((row, index) => {
       exactKeys(row, `${path}.${field}[${index}]`, ['game_id', 'movement']);
@@ -174,26 +189,39 @@ export function validatePublicResultsV1(data) {
   exactKeys(data.provenance, '$.provenance', ['engine', 'calculation_status', 'rules_version']);
   if (data.provenance.engine !== 'visludica-power-ranking' || data.provenance.calculation_status !== 'COMPLETE' || data.provenance.rules_version !== 1) invalid('$.provenance', 'provenance incompatible');
   exactKeys(data.projects, '$.projects', ['vis-ludica', 'vis-belica']);
-  validateProject(data.projects['vis-ludica'], 'vis-ludica', '$.projects.vis-ludica');
-  validateProject(data.projects['vis-belica'], 'vis-belica', '$.projects.vis-belica');
+  validateProject(data.projects['vis-ludica'], 'vis-ludica', '$.projects.vis-ludica', data.period_id);
+  validateProject(data.projects['vis-belica'], 'vis-belica', '$.projects.vis-belica', data.period_id);
   return data;
 }
 
-function adaptProject(project) {
+function adaptProject(project, periodId) {
   const games = Object.fromEntries(project.games.map((game) => [game.game_id, { id: game.game_id, title: game.display_name, history: Array(12).fill(null) }]));
   // El histórico se reubica por mes sólo para las tiras y sparklines: no se suma,
   // ordena ni emplea para derivar meses_present o movimientos.
-  for (const row of project.history) games[row.game_id].history[Number(row.period_id.slice(5, 7)) - 1] = row.normalized;
+  // `history` son los doce meses del año de la edición.
+  for (const row of project.history) {
+    if (row.period_id.slice(0, 4) === periodId.slice(0, 4)) games[row.game_id].history[Number(row.period_id.slice(5, 7)) - 1] = row.normalized;
+  }
+  // Cuando la serie cruza el año, `series` la guarda entera, alineada con `periods`.
+  const periods = spansYears(project, periodId) ? project.voter_history.map((item) => item.period_id) : null;
+  if (periods) {
+    const index = new Map(periods.map((period, position) => [period, position]));
+    for (const game of Object.values(games)) game.series = Array(periods.length).fill(null);
+    for (const row of project.history) games[row.game_id].series[index.get(row.period_id)] = row.normalized;
+  }
   const adaptMovement = (movement) => ({ ...movement });
   return {
     id: project.project_id,
     stats: { voters: project.stats.valid_voters, distinctGames: project.stats.distinct_games, totalPoints: project.stats.total_points },
-    voterHistory: project.voter_history.map((item) => ({ month: Number(item.period_id.slice(5, 7)), label: MONTH_LABELS[Number(item.period_id.slice(5, 7)) - 1], value: item.valid_voters })),
+    ...(periods ? { periods: periods.map((id) => ({ id, label: MONTH_LABELS[Number(id.slice(5, 7)) - 1] })) } : {}),
+    // Como mucho un año de barras, para que no se repitan los nombres de mes.
+    voterHistory: project.voter_history.slice(-12).map((item) => ({ month: Number(item.period_id.slice(5, 7)), label: MONTH_LABELS[Number(item.period_id.slice(5, 7)) - 1], value: item.valid_voters })),
     games,
     rankings: {
       monthly: project.monthly_ranking.map((row) => ({ rank: row.position, id: row.game_id, points: row.points, normalized: row.normalized, firstVotes: row.n1, secondVotes: row.n2, thirdVotes: row.n3, votes: row.voters, movement: adaptMovement(row.movement) })),
       power: project.power_ranking.map((row) => ({ rank: row.position, id: row.game_id, score: row.power, window: { ...row.window }, movement: adaptMovement(row.movement) })),
       annual: project.annual_ranking.map((row) => ({ rank: row.position, id: row.game_id, score: row.annual, months: row.months_present, top3Months: row.top3_months, n1Total: row.n1_total, movement: adaptMovement(row.movement) })),
+      ...(project.total_ranking ? { total: project.total_ranking.map((row) => ({ rank: row.position, id: row.game_id, score: row.total, months: row.months_present, top3Months: row.top3_months, n1Total: row.n1_total, movement: adaptMovement(row.movement) })) } : {}),
     },
     departures: project.departures.map((row) => ({ id: row.game_id, movement: adaptMovement(row.movement) })),
     powerDepartures: project.power_departures.map((row) => ({ id: row.game_id, movement: adaptMovement(row.movement) })),
@@ -212,8 +240,8 @@ export function loadPublicResultsV1(data) {
     month: data.edition.month,
     monthName: MONTH_NAMES[data.edition.month - 1],
     projects: {
-      'vis-ludica': adaptProject(data.projects['vis-ludica']),
-      'vis-belica': adaptProject(data.projects['vis-belica']),
+      'vis-ludica': adaptProject(data.projects['vis-ludica'], data.period_id),
+      'vis-belica': adaptProject(data.projects['vis-belica'], data.period_id),
     },
   };
 }

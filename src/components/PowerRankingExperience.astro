@@ -4,8 +4,9 @@ import {
   formatAnnual,
   formatIndex,
   gameTitle,
-  monthsForGame,
   presentRow,
+  recentMonths,
+  sparklineMonths,
   type ProjectId,
   type RankingView,
 } from '../lib/power-ranking';
@@ -16,22 +17,37 @@ interface Props {
 
 const { edition } = Astro.props;
 const projectIds: ProjectId[] = ['vis-ludica', 'vis-belica'];
+// Sólo desde 2027: hasta entonces el total y el anual son la misma tabla.
+const hasTotal = Boolean(edition.projects['vis-ludica'].rankings.total);
+// Con cinco pestañas, los nombres cortos de siempre no caben en un móvil.
 const views: Array<{ id: RankingView; label: string; short: string }> = [
   { id: 'power', label: 'Power Ranking', short: 'Power' },
-  { id: 'monthly', label: 'Ranking mensual', short: 'Este mes' },
+  { id: 'monthly', label: 'Ranking mensual', short: hasTotal ? 'Mes' : 'Este mes' },
   { id: 'analysis', label: 'Análisis', short: 'Análisis' },
-  { id: 'annual', label: `Acumulado ${edition.year}`, short: 'Acumulado' },
+  { id: 'annual', label: `Acumulado ${edition.year}`, short: hasTotal ? String(edition.year) : 'Acumulado' },
+  ...(hasTotal ? [{ id: 'total' as const, label: 'Acumulado total', short: 'Total' }] : []),
 ];
 const rankingViews = views.filter((view) => view.id !== 'analysis');
 
 function scoreForRow(view: RankingView, row: any) {
   if (view === 'monthly') return String(row.points);
-  return view === 'annual' ? formatAnnual(row.score) : formatIndex(row.score);
+  return view === 'annual' || view === 'total' ? formatAnnual(row.score) : formatIndex(row.score);
 }
 
 function scoreLabel(view: RankingView) {
   if (view === 'monthly') return 'Puntos';
+  if (view === 'total') return 'Total';
   return view === 'annual' ? `Acumulado ${edition.year}` : 'Índice';
+}
+
+// Texto del total cuando la edición no trae el suyo en editorial.ts.
+function defaultTotalCopy(project: any) {
+  const [year, month] = project.periods[0].id.split('-').map(Number);
+  const since = new Intl.DateTimeFormat('es-ES', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
+  return {
+    headline: 'Los clásicos de la comunidad',
+    deck: `La suma de todos los meses desde ${since} de ${year}. No se reinicia en enero: lo que un juego ha sumado, se queda.`,
+  };
 }
 
 // Normaliza para búsqueda insensible a acentos: minúsculas + sin diacríticos.
@@ -47,20 +63,19 @@ const numberFormatter = new Intl.NumberFormat('es-ES', { useGrouping: 'always' }
 
 // Texto accesible de la tira de historial (el mismo formato que se usaba
 // antes de sustituir el texto por la sparkline): últimos cuatro meses.
-function sparklineLabel(history: Array<number | string | null>, editionMonth: number) {
-  return monthsForGame(history, editionMonth)
-    .map((month) => `${month.label} ${month.value === null ? '—' : formatIndex(month.value)}`)
+function sparklineLabel(months: ReturnType<typeof recentMonths>) {
+  return months
+    .map((month: any) => `${month.label} ${month.value === null ? '—' : formatIndex(month.value)}`)
     .join(' · ');
 }
 
-// Sparkline SVG de los meses 0..editionMonth-1 del juego, normalizada entre
+// Sparkline SVG de los meses del juego (ver sparklineMonths), normalizada entre
 // el mínimo y el máximo de sus propios valores. Los meses sin datos cortan
 // la línea en varios <polyline>; no se interpolan huecos.
-function sparklineSvg(history: Array<number | string | null>, editionMonth: number) {
+function sparklineSvg(months: Array<number | string | null>) {
   const width = 120;
   const height = 28;
   const pad = 3;
-  const months = history.slice(0, editionMonth);
   // Convertir los decimales contractuales sólo para las coordenadas SVG es
   // presentación; nunca se emplean para ordenar ni para recalcular rankings.
   const values = months.filter((value): value is number | string => value !== null).map(Number);
@@ -141,7 +156,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
         <button type="button" data-project-button="vis-belica" aria-pressed="false">Vis Bélica</button>
       </div>
 
-      <div class="view-tabs" role="group" aria-label="Tipo de clasificación">
+      <div class:list={['view-tabs', { 'view-tabs--five': hasTotal }]} role="group" aria-label="Tipo de clasificación">
         {views.map((view) => (
           <button
             type="button"
@@ -215,7 +230,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
           // Solo se renderizan estáticamente las primeras 100 filas; el resto
           // llega bajo demanda vía datos.json (ver ensureFullData en el script).
           const staticRows = rows.slice(0, 100);
-          const viewCopy = copy[view.id];
+          const viewCopy = copy[view.id] ?? defaultTotalCopy(project);
           return (
             <div class="ranking-view" data-view-panel={view.id} hidden={view.id !== 'power'}>
               <section class="container story-lead">
@@ -228,7 +243,6 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                 {podium.map((row: any, index: number) => {
                   const title = row.title ?? gameTitle(project, row.id);
                   const note = viewCopy.notes?.[row.id];
-                  const history = project.games[row.id]?.history ?? [];
                   return (
                     <article class:list={['podium-card', `podium-card--${index + 1}`]}>
                       <div class="podium-card__top">
@@ -246,7 +260,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                       )}
                       {view.id !== 'monthly' && (
                         <ul class="month-strip" aria-label="Últimos cuatro meses">
-                          {monthsForGame(history, edition.month).map((month) => (
+                          {recentMonths(project, row.id, edition.month).map((month: any) => (
                             <li class:list={{ 'month-strip--empty': month.value === null }}>
                               <span>{month.label}</span>
                               <strong>{month.value === null ? '—' : formatIndex(month.value)}</strong>
@@ -289,14 +303,13 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                           <th scope="col" class="col-score">{scoreLabel(view.id)}</th>
                           {view.id === 'monthly' && <th scope="col" class="col-detail">1º–2º–3º</th>}
                           {view.id === 'monthly' && <th scope="col" class="col-detail">Votos</th>}
-                          {view.id === 'annual' && <th scope="col" class="col-detail">Meses</th>}
+                          {(view.id === 'annual' || view.id === 'total') && <th scope="col" class="col-detail">Meses</th>}
                           <th scope="col" class="col-movement">Mov.</th>
                         </tr>
                       </thead>
                       <tbody>
                         {staticRows.map((row: any, index: number) => {
                           const presented = presentRow(project, view.id, row, edition.month);
-                          const history = project.games[row.id]?.history ?? [];
                           return (
                             <tr
                               data-ranking-row
@@ -311,8 +324,8 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                                   <span
                                     class="table-history"
                                     role="img"
-                                    aria-label={sparklineLabel(history, edition.month)}
-                                    set:html={sparklineSvg(history, edition.month)}
+                                    aria-label={sparklineLabel(recentMonths(project, row.id, edition.month))}
+                                    set:html={sparklineSvg(sparklineMonths(project, view.id, row.id, edition.month))}
                                   />
                                 )}
                               </th>
@@ -321,7 +334,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
                                 <td class="col-detail">{presented.detail}</td>
                               )}
                               {view.id === 'monthly' && <td class="col-detail">{presented.votes}</td>}
-                              {view.id === 'annual' && <td class="col-detail">{presented.months}</td>}
+                              {(view.id === 'annual' || view.id === 'total') && <td class="col-detail">{presented.months}</td>}
                               <td class="col-movement">
                                 <span class:list={['movement', `movement--${presented.movement.tone}`]}>{presented.movement.label}</span>
                               </td>
@@ -454,6 +467,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
               <p>{copy.methodology}</p>
               <p><strong>POWER</strong> = 0,7 × mes actual + 0,3 × (0,5 × mes anterior + 0,3 × hace dos meses + 0,2 × hace tres meses).</p>
               <p><strong>Acumulado {edition.year}</strong> = suma de los valores normalizados disponibles del año, sin decaimiento. En 2026 comienza en febrero.</p>
+              {project.rankings.total && <p><strong>Acumulado total</strong> = la misma suma desde febrero de 2026, sin reinicio en enero ni decaimiento. Los empates se resuelven igual que en el anual.</p>}
             </div>
           </details>
         </section>
@@ -481,7 +495,8 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
     const params = new URLSearchParams(window.location.search);
     let activeProject = params.get('proyecto') === 'vis-belica' ? 'vis-belica' : 'vis-ludica';
     const requestedView = params.get('vista');
-    let activeView = ['power', 'monthly', 'analysis', 'annual'].includes(requestedView ?? '') ? requestedView! : 'power';
+    // Las pestañas presentes mandan: `total` no existe en las ediciones de 2026.
+    let activeView = Array.from(viewButtons).some((button) => button.dataset.viewButton === requestedView) ? requestedView! : 'power';
 
     function updateUrl() {
       const next = new URL(window.location.href);
@@ -594,7 +609,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
           tr.appendChild(tdVotes);
         }
 
-        if (viewId === 'annual') {
+        if (viewId === 'annual' || viewId === 'total') {
           const tdMonths = document.createElement('td');
           tdMonths.className = 'col-detail';
           tdMonths.textContent = String(rowData.months ?? '');
@@ -1122,6 +1137,12 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
     .chronicle-voices { grid-column: 1 / -1; }
   }
 
+  /* La quinta pestaña no cabe con los nombres completos hasta el escritorio. */
+  @media (max-width: 1080px) {
+    .view-tabs--five .view-tabs__full { display: none; }
+    .view-tabs--five .view-tabs__short { display: inline; }
+  }
+
   @media (max-width: 720px) {
     .ranking-hero { padding-block: var(--space-12); }
     .ranking-hero__inner { align-items: stretch; flex-direction: column; }
@@ -1129,6 +1150,7 @@ function sparklineSvg(history: Array<number | string | null>, editionMonth: numb
     .ranking-toolbar { min-height: 112px; align-items: stretch; flex-direction: column; justify-content: center; gap: var(--space-2); padding-block: var(--space-2); }
     .project-switch, .view-tabs { width: 100%; }
     .project-switch button, .view-tabs button { flex: 1; padding-inline: var(--space-2); }
+    .view-tabs--five button { padding-inline: var(--space-1); }
     .view-tabs__full { display: none; }
     .view-tabs__short { display: inline; }
     .edition-intro { padding-block: var(--space-12) var(--space-8); }

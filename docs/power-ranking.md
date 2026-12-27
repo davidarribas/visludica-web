@@ -230,6 +230,13 @@ desplegable «Cómo se calcula».
 usa el valor publicado en la columna `Acumulado <año>` del histórico (o `PALMARÉS` en libros
 antiguos), sin decaimiento. En 2026 empieza en febrero.
 
+**Acumulado total** — la misma suma desde febrero de 2026, sin reinicio en enero ni
+decaimiento. Llega en `total_ranking` y sólo desde la edición de enero de 2027: durante 2026
+coincide con el anual, así que ni el motor lo emite ni la web enseña la pestaña. La web tiene
+que estar desplegada con este soporte antes de importar 2027-01. En esas ediciones el
+histórico del contrato trae la serie completa; `history` conserva los doce meses del año y
+`series` la serie entera, que es la que usan las tiras de cuatro meses y las sparklines.
+
 **Presentación** — la web multiplica solo el índice POWER por 100 y lo muestra con un decimal
 ([`formatIndex`](../src/lib/power-ranking.ts)). Un `score` de `0,1855` en los datos se lee
 `18,6` en esa tabla. El Acumulado conserva su escala y muestra tres o cuatro decimales.
@@ -252,6 +259,7 @@ El archivo exporta `editorial` con una clave por proyecto (`'vis-ludica'` y
 | `power` | sí | Vista Power Ranking |
 | `monthly` | sí | Vista Ranking mensual |
 | `annual` | sí | Vista Acumulado anual |
+| `total` | no | Vista Acumulado total (desde 2027). Si falta, sale un texto por defecto |
 | `quotes` | no, lo aporta `quotes.json` | Bloque «Los mejores comentarios», **solo en la vista mensual** |
 | `chronicle` | no | Pestaña Análisis |
 | `voterGrowth` | no | Barras de evolución, **solo se renderiza en Vis Bélica** |
@@ -334,7 +342,7 @@ enlaces son compartibles:
 
 - `?proyecto=vis-belica` — cambia de proyecto. `vis-ludica` es el valor por defecto y se
   omite de la URL.
-- `?vista=monthly` · `?vista=analysis` · `?vista=annual` — cambia de pestaña. `power` es el
+- `?vista=monthly` · `?vista=analysis` · `?vista=annual` · `?vista=total` (desde 2027) — cambia de pestaña. `power` es el
   valor por defecto y se omite.
 
 Ejemplo: `/power-ranking/2026/07/?proyecto=vis-belica&vista=analysis`.
