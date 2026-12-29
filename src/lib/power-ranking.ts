@@ -2,7 +2,7 @@ import { loadPublicResultsV1, presentContractMovement } from './public-results-v
 import { readQuotesV1 } from './quotes-v1.mjs';
 
 export type ProjectId = 'vis-ludica' | 'vis-belica';
-export type RankingView = 'power' | 'monthly' | 'analysis' | 'annual';
+export type RankingView = 'power' | 'monthly' | 'analysis' | 'annual' | 'total';
 type ContractMovement = {
   status: 'NEW' | 'RETURNS' | 'UP' | 'DOWN' | 'SAME' | 'OUT';
   previous_position: number | null;
@@ -206,7 +206,7 @@ export function presentRow(
     };
   }
 
-  if (view === 'annual') {
+  if (view === 'annual' || view === 'total') {
     return {
       rank: row.rank,
       title,
@@ -222,6 +222,23 @@ export function presentRow(
     score: formatIndex(row.score),
     movement,
   };
+}
+
+// Últimos cuatro meses de un juego. Desde 2027 la serie cruza el año, así que en
+// enero se ven también octubre, noviembre y diciembre. El anual no: sólo enseña
+// meses que suman en su propia tabla.
+export function recentMonths(project: any, view: RankingView, gameId: string, editionMonth: number) {
+  if (!project.periods || view === 'annual') return monthsForGame(project.games[gameId]?.history ?? [], editionMonth);
+  const series = project.games[gameId]?.series ?? [];
+  return project.periods.map((period: any, index: number) => ({ label: period.label, value: series[index] ?? null })).slice(-4);
+}
+
+// Meses que dibuja la sparkline de cada vista: el año en el anual, el último año
+// móvil en Power y la serie entera en el total.
+export function sparklineMonths(project: any, view: RankingView, gameId: string, editionMonth: number): Array<number | string | null> {
+  const game = project.games[gameId];
+  if (!project.periods || view === 'annual') return (game?.history ?? []).slice(0, editionMonth);
+  return view === 'total' ? game.series : game.series.slice(-12);
 }
 
 export function monthsForGame(history: Array<number | string | null>, throughMonth: number) {

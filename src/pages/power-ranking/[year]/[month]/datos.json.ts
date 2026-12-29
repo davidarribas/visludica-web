@@ -16,7 +16,7 @@ export function getStaticPaths() {
 }
 
 const projectIds: ProjectId[] = ['vis-ludica', 'vis-belica'];
-const listViews: Array<Exclude<RankingView, 'analysis'>> = ['power', 'monthly', 'annual'];
+const listViews: Array<Exclude<RankingView, 'analysis'>> = ['power', 'monthly', 'annual', 'total'];
 
 export const GET: APIRoute = ({ props }) => {
   const { edition } = props as { edition: any };
@@ -26,6 +26,7 @@ export const GET: APIRoute = ({ props }) => {
     const project = edition.projects[projectId];
     payload[projectId] = {};
     for (const view of listViews) {
+      if (view === 'total' && !project.rankings.total) continue;
       const rows = project.rankings[view] ?? [];
       payload[projectId][view] = rows.map((row: any) => presentRow(project, view, row, edition.month));
     }
